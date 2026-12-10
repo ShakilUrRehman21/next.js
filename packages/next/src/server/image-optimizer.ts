@@ -896,7 +896,14 @@ export async function fetchExternalImage(
       signal
     )
   } catch (err) {
-    throw toAbortError(err)
+    const abortErr = toAbortError(err)
+    if (abortErr instanceof ImageError || abortSignal?.aborted) {
+      throw abortErr
+    }
+    throw new ImageError(
+      502,
+      '"url" parameter is valid but upstream request failed'
+    )
   }
 
   const statusCode = res.statusCode

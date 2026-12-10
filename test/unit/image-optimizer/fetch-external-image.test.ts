@@ -785,4 +785,23 @@ describe('fetchExternalImage', () => {
       expect(result.buffer.length).toBe(maximumResponseBody)
     })
   })
+  describe('upstream fetch errors', () => {
+    it('should throw a 502 ImageError when the upstream request fails', async () => {
+      handler = (req) => {
+        req.socket.destroy()
+      }
+
+      const error = await fetchExternalImage(
+        `${origin()}/upstream-error.jpg`,
+        true,
+        50_000_000
+      ).catch((e) => e)
+
+      expect(error).toBeInstanceOf(ImageError)
+      expect((error as ImageError).statusCode).toBe(502)
+      expect((error as ImageError).message).toBe(
+        '"url" parameter is valid but upstream request failed'
+      )
+    })
+  })
 })
